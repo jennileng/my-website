@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0f0f0f;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .video-count {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .video-card {
+            background: #1a1a1a;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .video-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .thumbnail-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #222;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .video-card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .play-button {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 0, 0, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-button svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+            margin-left: 4px;
+        }
+
+        .video-info {
+            padding: 12px 14px;
+        }
+
+        .video-title {
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.8em;
+        }
+
+        .video-title.loading {
+            color: #666;
+            font-style: italic;
+        }
+
+        .video-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .video-number {
+            background: #ff0000;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .video-id {
+            color: #666;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .loading-note {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 YouTube Video Gallery</h1>
+    <p class="video-count">69 Videos</p>
+    <p class="loading-note">💡 Titles are loading from YouTube...</p>
+    
+    <div class="gallery" id="gallery"></div>
+
+    <script>
+        const videoIds = [
+            "ruyHfepjgcE",
+            "2AKnVXLhJjE",
+            "DRvBAN8sY9g",
+            "UCLOiOmWgww",
+            "pUtlwEiL5Y8",
+            "YGfguppD_Rs",
+            "Q3dnaGNffzk",
+            "pZdTJYFUNWI",
+            "bBg_CtbB-v0",
+            "j7J3VUsjgCI",
+            "fRKAYMWDdYE",
+            "Po_lc69Bexs",
+            "EebQqEN_Fkw",
+            "Ea1ia_1DIfU",
+            "iNWQ4qqRHGs",
+            "Nfl06Ds5Smo",
+            "8i5readPSsw",
+            "NKZS0hQXMFg",
+            "_8_ZM8WPNgk",
+            "J0uRP1G52HI",
+            "v8xlUPysb0A",
+            "BxUhaktD8PA",
+            "gDXVdpYWaek",
+            "SIZ-OW5bcv4",
+            "1mGriouAjeg",
+            "6GWyD-AEEYc",
+            "ekekjbXDY98",
+            "qzhbronqknU",
+            "goI5H4eJkjw",
+            "NI8rVxdQRng",
+            "uXC2cP3lXPw",
+            "K7IxvCrBZQU",
+            "0ETqxQUPHCc",
+            "wY1AkwzKpj4",
+            "yjsylBIB7yA",
+            "DFnQ_MLZxik",
+            "WYkbDEKJQHc",
+            "m9YGCwLPR50",
+            "3kl6ftX9ClY",
+            "HafJhH-v1m8",
+            "lkmn8D_QKMU",
+            "8aYg57B221U",
+            "x5iI5rudAb8",
+            "i7gTQa-BP-M",
+            "e6QIN7ittHg",
+            "7N6xWz_FJKE",
+            "BoxWUwpq3Ys",
+            "zOim2OnGE0Y",
+            "lqATUQ2T1jo",
+            "dsW4FSIXuTE",
+            "1EKgiYBwEi0",
+            "6e_MM1yjxo0",
+            "6NSf90m5pHY",
+            "7AAcN6UYWPs",
+            "JrqQiYszhCc",
+            "i8zBiWCbW6A",
+            "sc6K4aQWD4U",
+            "yVSLDeXjuIA",
+            "FANE-2vQeTU",
+            "2AvWWdtPBtk",
+            "Dgg76vNChEU",
+            "tk7yk0Xzplc",
+            "Ui8HwNP9cfM",
+            "wqQ6gzdrxBg",
+            "T3c_CarJ7zg",
+            "Ga8r1Msa5iA",
+            "3Dn1Ze8maEc",
+            "qvpIv53XkJk",
+            "8xOU25PWx8M"
+        ];
+
+        const gallery = document.getElementById('gallery');
+        
+        videoIds.forEach((id, index) => {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `
+                <a href="https://www.youtube.com/watch?v=${id}" target="_blank">
+                    <div class="thumbnail-container">
+                        <img class="thumbnail" src="https://img.youtube.com/vi/${id}/hqdefault.jpg" alt="Video ${index + 1}" loading="lazy">
+                        <div class="play-overlay">
+                            <div class="play-button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title loading" id="title-${id}">Loading title...</div>
+                        <div class="video-meta">
+                            <span class="video-number">#${index + 1}</span>
+                            <span class="video-id">${id}</span>
+                        </div>
+                    </div>
+                </a>
+            `;
+            gallery.appendChild(card);
+        });
+
+        async function fetchTitle(videoId) {
+            try {
+                const response = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.title;
+                }
+            } catch (error) {
+                console.error(`Error fetching title for ${videoId}:`, error);
+            }
+            return null;
+        }
+
+        async function loadAllTitles() {
+            let loadedCount = 0;
+            const loadingNote = document.querySelector('.loading-note');
+            
+            for (const id of videoIds) {
+                const title = await fetchTitle(id);
+                const titleElement = document.getElementById(`title-${id}`);
+                
+                if (title && titleElement) {
+                    titleElement.textContent = title;
+                    titleElement.classList.remove('loading');
+                } else if (titleElement) {
+                    titleElement.textContent = 'Title unavailable';
+                }
+                
+                loadedCount++;
+                loadingNote.textContent = `💡 Loading titles... ${loadedCount}/${videoIds.length}`;
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            loadingNote.textContent = `✅ All ${videoIds.length} titles loaded!`;
+            setTimeout(() => {
+                loadingNote.style.display = 'none';
+            }, 3000);
+        }
+
+        loadAllTitles();
+    </script>
+</body>
+</html>
